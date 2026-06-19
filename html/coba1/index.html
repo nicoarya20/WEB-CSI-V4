@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cogniti.id — Hero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #05050a;
+      color: #fff;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 56px;
+    }
+
+    .nav-logo {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: rgba(255,255,255,0.8); }
+
+    .nav-cta {
+      padding: 9px 22px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 5px;
+      color: rgba(255,255,255,0.75);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-cta:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.28);
+    }
+
+    /* ── Hero ── */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Layer 1 — frame sequence */
+    #canvas-video {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      opacity: 0.18;
+      object-fit: cover;
+    }
+
+    /* Layer 2 — particle network */
+    #canvas-particles {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 2;
+    }
+
+    /* Layer 3 — content */
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 840px;
+      padding: 0 32px;
+    }
+
+    .hero-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.32);
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      display: block;
+    }
+
+    .hero-headline {
+      font-size: clamp(46px, 7vw, 86px);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      margin-bottom: 30px;
+      background: linear-gradient(160deg,
+        #ffffff 0%,
+        rgba(255,255,255,0.72) 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 1.6vw, 17px);
+      line-height: 1.8;
+      color: rgba(255,255,255,0.46);
+      max-width: 540px;
+      margin: 0 auto 52px;
+      font-weight: 400;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 14px 30px;
+      background: #fff;
+      color: #07070f;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-secondary {
+      padding: 14px 30px;
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.4);
+      color: rgba(255,255,255,0.9);
+    }
+
+    /* ── Manifesto placeholder ── */
+    #manifesto {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05050a;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Node network bg persists into manifesto */
+    #canvas-node-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      opacity: 0;
+    }
+
+    .manifesto-placeholder {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .manifesto-placeholder span {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="#">Cogniti.id</a>
+    <ul class="nav-links">
+      <li><a href="#">Work</a></li>
+      <li><a href="#">Philosophy</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a class="nav-cta" href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <canvas id="canvas-video"></canvas>
+    <canvas id="canvas-particles"></canvas>
+
+    <div class="hero-content" id="hero-content">
+      <span class="hero-label">Cogniti.id</span>
+      <h1 class="hero-headline">Building Systems<br>That Think.</h1>
+      <p class="hero-sub">
+        We design intelligence layers that connect
+        people, infrastructure, and decisions —
+        for organizations that need to act faster
+        than the complexity they face.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#">Request a Meeting</a>
+        <a class="btn-secondary" href="#manifesto">Explore Our Work ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="manifesto">
+    <canvas id="canvas-node-bg"></canvas>
+    <div class="manifesto-placeholder">
+      <span>Section 2 — Manifesto</span>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ════════════════════════════════════════
+       LAYER 1 — Frame Sequence
+    ════════════════════════════════════════ */
+    const vCanvas = document.getElementById('canvas-video');
+    const vCtx = vCanvas.getContext('2d');
+
+    const TOTAL_FRAMES = 245;
+    const FPS = 24;
+    const FRAME_BASE = '../../asset/asset1/frame_';
+
+    const frames = new Array(TOTAL_FRAMES);
+    let currentFrame = 0;
+    let videoPlaying = false;
+
+    function frameSrc(n) {
+      return FRAME_BASE + String(n).padStart(4, '0') + '.jpg';
+    }
+
+    function resizeVCanvas() {
+      vCanvas.width = window.innerWidth;
+      vCanvas.height = window.innerHeight;
+    }
+
+    function drawVideoFrame(idx) {
+      const img = frames[idx];
+      if (!img || !img.complete || !img.naturalWidth) return;
+      const cw = vCanvas.width, ch = vCanvas.height;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      vCtx.clearRect(0, 0, cw, ch);
+      vCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    }
+
+    let lastFrameTime = 0;
+    function videoLoop(ts) {
+      if (ts - lastFrameTime >= 1000 / FPS) {
+        drawVideoFrame(currentFrame);
+        currentFrame = (currentFrame + 1) % TOTAL_FRAMES;
+        lastFrameTime = ts;
+      }
+      requestAnimationFrame(videoLoop);
+    }
+
+    // Preload — start loop when first frame ready
+    (function preload() {
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        const img = new Image();
+        img.src = frameSrc(i + 1);
+        frames[i] = img;
+      }
+      frames[0].onload = () => requestAnimationFrame(videoLoop);
+    })();
+
+    resizeVCanvas();
+
+    /* ════════════════════════════════════════
+       LAYER 2 — Particle Network
+    ════════════════════════════════════════ */
+    const pCanvas = document.getElementById('canvas-particles');
+    const pCtx = pCanvas.getContext('2d');
+
+    const NODE_COUNT = 130;
+    const CONNECT_DIST = 155;
+    const MOUSE_RADIUS = 130;
+
+    let nodes = [];
+    let flowParticles = [];
+    let mouse = { x: -9999, y: -9999 };
+    let particleAlpha = 1; // driven by scroll
+
+    function resizePCanvas() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+
+    function makeNodes() {
+      nodes = [];
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * pCanvas.width,
+          y: Math.random() * pCanvas.height,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          r: Math.random() < 0.14 ? 2.4 : 1.1,
+          glow: Math.random() < 0.14,
+          phase: Math.random() * Math.PI * 2,
+          dissolveX: (Math.random() - 0.5) * 400, // for dissolve anim
+          dissolveY: (Math.random() - 0.5) * 400,
+        });
+      }
+    }
+
+    function particleLoop() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+      if (particleAlpha <= 0) {
+        requestAnimationFrame(particleLoop);
+        return;
+      }
+
+      pCtx.save();
+      pCtx.globalAlpha = particleAlpha;
+
+      nodes.forEach(n => {
+        // Move
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > pCanvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > pCanvas.height) n.vy *= -1;
+
+        // Mouse influence
+        const dx = n.x - mouse.x, dy = n.y - mouse.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < MOUSE_RADIUS && d > 0) {
+          const force = (MOUSE_RADIUS - d) / MOUSE_RADIUS;
+          n.vx += (dx / d) * force * 0.06;
+          n.vy += (dy / d) * force * 0.06;
+          const spd = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+          if (spd > 1.2) { n.vx = n.vx / spd * 1.2; n.vy = n.vy / spd * 1.2; }
+        }
+
+        n.phase += 0.018;
+
+        if (n.glow) {
+          const pulse = 0.5 + 0.5 * Math.sin(n.phase);
+          const gRadius = 16 + pulse * 10;
+          const grad = pCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, gRadius);
+          grad.addColorStop(0, `rgba(140, 90, 255, ${0.28 * pulse})`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          pCtx.beginPath();
+          pCtx.arc(n.x, n.y, gRadius, 0, Math.PI * 2);
+          pCtx.fillStyle = grad;
+          pCtx.fill();
+        }
+
+        pCtx.beginPath();
+        pCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        pCtx.fillStyle = n.glow
+          ? `rgba(175, 130, 255, ${0.6 + 0.4 * Math.sin(n.phase)})`
+          : 'rgba(255,255,255,0.32)';
+        pCtx.fill();
+      });
+
+      // Connections + flow
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[j].x - nodes[i].x;
+          const dy = nodes[j].y - nodes[i].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < CONNECT_DIST) {
+            const a = (1 - dist / CONNECT_DIST) * 0.1;
+            pCtx.beginPath();
+            pCtx.moveTo(nodes[i].x, nodes[i].y);
+            pCtx.lineTo(nodes[j].x, nodes[j].y);
+            pCtx.strokeStyle = `rgba(120, 80, 240, ${a})`;
+            pCtx.lineWidth = 0.5;
+            pCtx.stroke();
+
+            // Spawn flow particle occasionally
+            if (Math.random() < 0.0015) {
+              const reverse = Math.random() < 0.5;
+              flowParticles.push({
+                ax: reverse ? nodes[j].x : nodes[i].x,
+                ay: reverse ? nodes[j].y : nodes[i].y,
+                bx: reverse ? nodes[i].x : nodes[j].x,
+                by: reverse ? nodes[i].y : nodes[j].y,
+                t: 0,
+                spd: 0.005 + Math.random() * 0.006,
+              });
+            }
+          }
+        }
+      }
+
+      // Draw flow particles
+      flowParticles = flowParticles.filter(fp => {
+        fp.t += fp.spd;
+        if (fp.t > 1) return false;
+        const x = fp.ax + (fp.bx - fp.ax) * fp.t;
+        const y = fp.ay + (fp.by - fp.ay) * fp.t;
+        const fade = 1 - fp.t;
+        pCtx.beginPath();
+        pCtx.arc(x, y, 1.4, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(200, 160, 255, ${fade * 0.85})`;
+        pCtx.fill();
+        return true;
+      });
+
+      pCtx.restore();
+      requestAnimationFrame(particleLoop);
+    }
+
+    resizePCanvas();
+    makeNodes();
+    particleLoop();
+
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    /* ════════════════════════════════════════
+       SCROLL — GSAP ScrollTrigger
+    ════════════════════════════════════════ */
+    const heroContent = document.getElementById('hero-content');
+    const nodeBgCanvas = document.getElementById('canvas-node-bg');
+
+    ScrollTrigger.create({
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.6,
+      onUpdate: self => {
+        const p = self.progress;
+
+        // Layer 1: video fades at 0→0.5
+        vCanvas.style.opacity = 0.18 * Math.max(0, 1 - p * 2);
+
+        // Layer 2: particles dissolve at 0.4→1
+        particleAlpha = Math.max(0, 1 - (p - 0.3) / 0.7);
+
+        // Layer 3: content fades & lifts at 0→0.4
+        const contentFade = Math.max(0, 1 - p / 0.4);
+        heroContent.style.opacity = contentFade;
+        heroContent.style.transform = `translateY(${p * 50}px)`;
+
+        // Node-bg canvas in manifesto fades IN as particles dissolve
+        const manifestoFade = Math.max(0, (p - 0.6) / 0.4);
+        nodeBgCanvas.style.opacity = manifestoFade * 0.15;
+      }
+    });
+
+    /* ════════════════════════════════════════
+       RESIZE
+    ════════════════════════════════════════ */
+    window.addEventListener('resize', () => {
+      resizeVCanvas();
+      resizePCanvas();
+      makeNodes();
+    });
+  </script>
+</body>
+</html>
