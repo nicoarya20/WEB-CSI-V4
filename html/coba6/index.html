@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COGNITI — Intelligence Infrastructure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* ─── Variables ─────────────────────────────────── */
+    :root {
+      --bg:          #050816;
+      --text:        #FFFFFF;
+      --accent:      #00D8FF;
+      --accent-rare: #8F5CFF;
+      --muted:       #AAB4C0;
+      --dark-panel:  #0D1B2E;
+      --stripe-glow: rgba(0, 216, 255, 0.12);
+    }
+
+    /* ─── Reset ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { background: none; border: none; cursor: none; font: inherit; color: inherit; }
+
+    /* ─── Custom Cursor ──────────────────────────────── */
+    #cursor-dot {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: opacity .2s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 28px; height: 28px;
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-rotating {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .cursor-rotating svg {
+      width: 70px; height: 70px;
+      animation: spin 6s linear infinite;
+    }
+    .cursor-rotating text {
+      fill: var(--accent);
+      font-family: 'Inter', sans-serif;
+      font-size: 8px;
+      letter-spacing: 2.5px;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ─── Navbar ─────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 28px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      mix-blend-mode: normal;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .3em;
+      color: var(--text);
+    }
+    .nav-menu-btn {
+      font-size: .7rem;
+      letter-spacing: .25em;
+      color: var(--muted);
+      transition: color .3s;
+    }
+    .nav-menu-btn:hover { color: var(--text); }
+
+    /* ─── Menu Overlay ───────────────────────────────── */
+    #menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.97);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 10vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s;
+    }
+    #menu-overlay.open { opacity: 1; pointer-events: all; }
+    .menu-close {
+      position: absolute;
+      top: 32px; right: 48px;
+      font-size: .7rem;
+      letter-spacing: .2em;
+      color: var(--muted);
+      transition: color .3s;
+    }
+    .menu-close:hover { color: var(--text); }
+    .menu-links { list-style: none; }
+    .menu-links li { overflow: hidden; }
+    .menu-links a {
+      display: block;
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.3);
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      padding: .1em 0;
+      transition: -webkit-text-stroke .3s, color .3s;
+    }
+    .menu-links a:hover {
+      color: var(--text);
+      -webkit-text-stroke: 1px transparent;
+    }
+    .menu-meta {
+      margin-top: 3rem;
+      display: flex;
+      gap: 2rem;
+    }
+    .menu-meta a {
+      font-size: .7rem;
+      letter-spacing: .15em;
+      color: var(--muted);
+      transition: color .3s;
+    }
+    .menu-meta a:hover { color: var(--accent); }
+
+    /* ─── Common Section Layout ──────────────────────── */
+    section { position: relative; }
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+    .section-label {
+      font-size: .65rem;
+      letter-spacing: .3em;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+    }
+    .headline-xl {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+    .headline-lg {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+    .subtext {
+      font-size: clamp(.9rem, 1.5vw, 1.05rem);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 56ch;
+    }
+
+    /* ─── Venetian Divider ───────────────────────────── */
+    .venetian {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .venetian-label {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(5rem, 14vw, 12rem);
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--accent);
+      white-space: nowrap;
+      letter-spacing: -.04em;
+      opacity: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .venetian-stripes {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .stripe {
+      flex: 1;
+      background: var(--bg);
+      transform: translateX(0);
+      border-bottom: 1px solid var(--stripe-glow);
+    }
+
+    /* ─── § 1 HERO ───────────────────────────────────── */
+    #hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .hero-label {
+      font-size: .6rem;
+      letter-spacing: .5em;
+      color: var(--accent);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .hero-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .hero-sub {
+      font-size: clamp(.9rem, 1.5vw, 1.1rem);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 52ch;
+      margin: 0 auto 3rem;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .btn-primary {
+      perspective: 500px;
+      display: inline-block;
+      position: relative;
+      font-size: .8rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .btn-primary .btn-inner {
+      display: block;
+      position: relative;
+      transform-style: preserve-3d;
+      transform-origin: center top;
+      transition: transform .55s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .btn-primary .btn-text,
+    .btn-primary .btn-text-hover {
+      display: block;
+      padding: .85rem 2rem;
+      white-space: nowrap;
+      backface-visibility: hidden;
+      border-radius: 2px;
+    }
+    .btn-primary .btn-text {
+      color: rgba(170, 180, 192, .45);
+      border: 1.5px solid rgba(170, 180, 192, .2);
+    }
+    .btn-primary .btn-text-hover {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--bg);
+      border: 1.5px solid var(--accent);
+      transform: rotateX(90deg);
+      transform-origin: center top;
+    }
+    .btn-primary:hover .btn-inner {
+      transform: rotateX(-90deg);
+    }
+    .btn-secondary {
+      padding: .85rem 2rem;
+      border: 1px solid rgba(255,255,255,.2);
+      color: var(--muted);
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: border-color .3s, color .3s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+    .scroll-cue {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      opacity: 0;
+    }
+    .scroll-cue svg {
+      width: 60px; height: 60px;
+      animation: spin 8s linear infinite;
+    }
+    .scroll-cue text {
+      fill: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 7px;
+      letter-spacing: 2.5px;
+    }
+    .scroll-cue-dot {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 4px; height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    /* ─── § 2 MANIFESTO ──────────────────────────────── */
+    #manifesto {
+      background: var(--bg);
+    }
+    .manifesto-pin {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .manifesto-statement {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 900px;
+      text-align: center;
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+      color: rgba(255,255,255,.08);
+      transition: color .05s;
+      pointer-events: none;
+    }
+    .manifesto-statement.active {
+      color: var(--text);
+    }
+    .manifesto-statement .accent-line {
+      display: block;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      margin: 1.2rem auto 0;
+      transition: width .5s ease;
+    }
+    .manifesto-statement.active .accent-line {
+      width: 48px;
+    }
+    .manifesto-counter {
+      position: absolute;
+      bottom: 40px;
+      right: 48px;
+      font-size: .65rem;
+      letter-spacing: .2em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── § 3 THE CHALLENGE ──────────────────────────── */
+    #challenge {
+      padding: 8rem 0;
+    }
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1px;
+      margin-top: 4rem;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .challenge-card {
+      padding: 3rem 2.5rem;
+      border-right: 1px solid rgba(255,255,255,.06);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    .challenge-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 2px; height: 0;
+      background: var(--accent);
+      transition: height .5s ease;
+    }
+    .challenge-card:hover::before { height: 100%; }
+    .challenge-cat {
+      font-size: .6rem;
+      letter-spacing: .3em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .challenge-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.3rem, 2vw, 1.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -.02em;
+    }
+    .challenge-card p { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ─── § 4 THE SHIFT ──────────────────────────────── */
+    #shift {
+      padding: 10rem 0;
+      text-align: center;
+      overflow: hidden;
+    }
+    .shift-sub {
+      font-size: clamp(.85rem, 1.4vw, 1rem);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 56ch;
+      margin: 2rem auto 4rem;
+    }
+    .shift-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+    }
+    .shift-word {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: rgba(255,255,255,.2);
+      transition: color .4s;
+      white-space: nowrap;
+    }
+    .shift-word.lit { color: var(--text); }
+    .shift-arrow {
+      color: rgba(0, 216, 255, .25);
+      font-size: 1rem;
+      transition: color .4s;
+    }
+    .shift-word.lit + .shift-arrow { color: var(--accent); }
+
+    /* ─── § 5 LIVING ARCHITECTURE ────────────────────── */
+    #living {
+      padding: 8rem 0;
+    }
+    .living-intro { max-width: 600px; }
+    #node-canvas {
+      display: block;
+      width: 100%;
+      height: 60vh;
+      min-height: 480px;
+      margin-top: 4rem;
+      border-radius: 2px;
+    }
+    .node-microcopy {
+      text-align: center;
+      margin-top: 2rem;
+      height: 2.5rem;
+    }
+    .node-microcopy span {
+      font-size: .85rem;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity .3s;
+      letter-spacing: .05em;
+    }
+    .node-microcopy span.visible { opacity: 1; }
+
+    /* ─── § 6 DEPLOYMENTS ────────────────────────────── */
+    #deployments {
+      padding: 8rem 0;
+    }
+    .deploy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      margin-top: 4rem;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .deploy-card {
+      padding: 2.5rem;
+      border-right: 1px solid rgba(255,255,255,.06);
+      position: relative;
+      transition: background .3s;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .deploy-card:hover { background: rgba(0, 216, 255, .03); }
+    .deploy-region {
+      position: absolute;
+      top: 2.5rem; right: 2.5rem;
+      font-size: .6rem;
+      letter-spacing: .2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .deploy-cat {
+      font-size: .6rem;
+      letter-spacing: .3em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .deploy-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .8rem;
+      letter-spacing: -.01em;
+    }
+    .deploy-card p { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+
+    /* ─── § 7 PHILOSOPHY ─────────────────────────────── */
+    #philosophy {
+      background: var(--bg);
+    }
+    .philosophy-pin {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .philosophy-statement {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 800px;
+      text-align: center;
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+      color: rgba(255,255,255,.06);
+      pointer-events: none;
+    }
+    .philosophy-statement.active { color: var(--text); }
+
+    /* ─── § 8 CAREERS ────────────────────────────────── */
+    #careers {
+      padding: 8rem 0;
+    }
+    .careers-intro { max-width: 600px; margin-bottom: 4rem; }
+    .careers-intro h2 { margin-bottom: 1rem; }
+    .role-list { border-top: 1px solid rgba(255,255,255,.08); }
+    .role-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      position: relative;
+      transition: background .25s, padding-left .25s;
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+    .role-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0;
+      background: rgba(0, 216, 255, .04);
+      border-left: 2px solid var(--accent);
+      transition: width .3s ease;
+    }
+    .role-item:hover::before { width: 100%; }
+    .role-item:hover { padding-left: 1rem; }
+    .role-num {
+      font-size: .65rem;
+      color: var(--accent);
+      letter-spacing: .15em;
+      margin-bottom: .4rem;
+    }
+    .role-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: .4rem;
+    }
+    .role-overview { font-size: .85rem; color: var(--muted); line-height: 1.6; max-width: 50ch; }
+    .role-arrow {
+      font-size: 1.2rem;
+      color: rgba(255,255,255,.2);
+      transition: color .3s, transform .3s;
+      flex-shrink: 0;
+    }
+    .role-item:hover .role-arrow {
+      color: var(--accent);
+      transform: translateX(4px);
+    }
+    .application-flow {
+      margin-top: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 2rem;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 2px;
+    }
+    .flow-step {
+      font-size: .75rem;
+      letter-spacing: .1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .flow-sep { color: var(--accent); font-size: .7rem; }
+
+    /* ─── § 9 CONTACT ────────────────────────────────── */
+    #contact {
+      padding: 8rem 0 10rem;
+    }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    .contact-left h2 { margin-bottom: 1rem; }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+    .form-field label {
+      font-size: .65rem;
+      letter-spacing: .2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      font-weight: 300;
+      padding: .8rem 0;
+      outline: none;
+      transition: border-color .3s;
+      cursor: none;
+    }
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-bottom-color: var(--accent);
+    }
+    .form-field textarea { resize: none; height: 80px; }
+    .form-field select option { background: #0D1B2E; color: var(--text); }
+    .btn-submit {
+      align-self: flex-start;
+      margin-top: .5rem;
+      padding: .9rem 2.5rem;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: .75rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background .3s, color .3s;
+    }
+    .btn-submit:hover { background: var(--accent); color: var(--bg); }
+    .success-msg {
+      display: none;
+      margin-top: 1.5rem;
+      font-size: .85rem;
+      color: var(--accent);
+      line-height: 1.6;
+    }
+
+    /* ─── Footer ─────────────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 3rem 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: .7rem;
+      letter-spacing: .3em;
+      font-weight: 700;
+    }
+    .footer-meta {
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .05em;
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ─── Misc utilities ─────────────────────────────── */
+    .outlined {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--accent);
+    }
+    .accent { color: var(--accent); }
+    .gap-1 { margin-top: 1rem; }
+    .gap-2 { margin-top: 2rem; }
+
+    @media (max-width: 768px) {
+      nav { padding: 24px; }
+      footer { padding: 2rem 24px; }
+      .section-inner { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────── CURSOR ── -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div class="cursor-rotating" id="cursor-rotating">
+  <svg viewBox="0 0 70 70">
+    <defs>
+      <path id="circle-path" d="M 35,35 m -25,0 a 25,25 0 1,1 50,0 a 25,25 0 1,1 -50,0"/>
+    </defs>
+    <text>
+      <textPath href="#circle-path" startOffset="0%">EXPLORE · EXPLORE · EXPLORE ·</textPath>
+    </text>
+  </svg>
+</div>
+
+<!-- ─────────────────────────────────────── NAVBAR ── -->
+<nav id="navbar">
+  <span class="nav-logo">COGNITI</span>
+  <button class="nav-menu-btn" id="menu-toggle">MENU ···</button>
+</nav>
+
+<!-- ─────────────────────────────────────── MENU ─── -->
+<div id="menu-overlay">
+  <button class="menu-close" id="menu-close">CLOSE ×</button>
+  <ul class="menu-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#living">Approach</a></li>
+    <li><a href="#deployments">Deployments</a></li>
+    <li><a href="#careers">Careers</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <nav class="menu-meta">
+    <a href="#">LinkedIn</a>
+    <a href="#">Instagram</a>
+    <a href="mailto:hello@cogniti.id">hello@cogniti.id</a>
+  </nav>
+</div>
+
+<!-- ─────────────────────────────────────── § 1 HERO ── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-label">COGNITI</p>
+    <h1 class="hero-headline">Building Systems<br>That Think.</h1>
+    <p class="hero-sub">We design intelligence layers that connect people, infrastructure, information, and decisions.</p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-primary">
+        <span class="btn-inner">
+          <span class="btn-text">Request a Meeting</span>
+          <span class="btn-text-hover">Request a Meeting</span>
+        </span>
+      </a>
+      <a href="#philosophy" class="btn-secondary">Explore Our Philosophy</a>
+    </div>
+  </div>
+  <div class="scroll-cue" id="scroll-cue">
+    <svg viewBox="0 0 60 60">
+      <defs>
+        <path id="scroll-circle" d="M 30,30 m -20,0 a 20,20 0 1,1 40,0 a 20,20 0 1,1 -40,0"/>
+      </defs>
+      <text><textPath href="#scroll-circle" startOffset="0%">SCROLL DOWN · SCROLL DOWN ·</textPath></text>
+    </svg>
+    <div class="scroll-cue-dot"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 1 ── -->
+<div class="venetian" id="vt-1">
+  <div class="venetian-label">MANIFESTO</div>
+  <div class="venetian-stripes" id="vt-1-stripes"></div>
+</div>
+
+<!-- ──────────────────────────────── § 2 MANIFESTO ── -->
+<section id="manifesto">
+  <div class="manifesto-pin" id="manifesto-pin">
+    <div class="manifesto-statement" data-index="0">Software connected information.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="1">Intelligence connects decisions.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="2">Organizations are drowning in data.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="3">Yet struggling to act.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="4">The future does not belong to those<br>who collect the most information.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="5">It belongs to those who can<br>transform information into action.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="6">We believe intelligence should not<br>live inside a single application.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="7">It should exist across<br>every interaction.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="8">Every workflow.<span class="accent-line"></span></div>
+    <div class="manifesto-statement" data-index="9">Every decision.<span class="accent-line"></span></div>
+    <div class="manifesto-counter"><span id="m-current">01</span> / 10</div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 2 ── -->
+<div class="venetian" id="vt-2">
+  <div class="venetian-label">CHALLENGE</div>
+  <div class="venetian-stripes" id="vt-2-stripes"></div>
+</div>
+
+<!-- ──────────────────────────────── § 3 CHALLENGE ── -->
+<section id="challenge">
+  <div class="section-inner">
+    <p class="section-label">The Challenge</p>
+    <h2 class="headline-xl">Problems we<br>were built to solve.</h2>
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <div class="challenge-cat">Government</div>
+        <h3>Millions of interactions.<br>Fragmented decisions.</h3>
+        <p>Public institutions manage growing citizen expectations while operating across disconnected systems, departments, and workflows.</p>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-cat">Enterprise</div>
+        <h3>Data everywhere.<br>Visibility nowhere.</h3>
+        <p>Organizations collect information across platforms, teams, and channels — yet decision-making remains slow and fragmented.</p>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-cat">Communities</div>
+        <h3>Communication scales.<br>Coordination breaks.</h3>
+        <p>As communities grow, information moves faster than the systems designed to manage participation, response, and action.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 3 ── -->
+<div class="venetian" id="vt-3">
+  <div class="venetian-label">THE SHIFT</div>
+  <div class="venetian-stripes" id="vt-3-stripes"></div>
+</div>
+
+<!-- ──────────────────────────────────── § 4 SHIFT ── -->
+<section id="shift">
+  <div class="section-inner" style="text-align: center;">
+    <p class="section-label">The Shift</p>
+    <h2 class="headline-xl">From Information<br>To Action.</h2>
+    <p class="shift-sub">The next generation of organizations will not operate through isolated applications. They will operate through intelligence layers that understand context, support decisions, and coordinate action.</p>
+    <div class="shift-flow" id="shift-flow">
+      <span class="shift-word" data-step="0">Information</span>
+      <span class="shift-arrow">→</span>
+      <span class="shift-word" data-step="1">Context</span>
+      <span class="shift-arrow">→</span>
+      <span class="shift-word" data-step="2">Intelligence</span>
+      <span class="shift-arrow">→</span>
+      <span class="shift-word" data-step="3">Decision</span>
+      <span class="shift-arrow">→</span>
+      <span class="shift-word" data-step="4">Action</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 4 ── -->
+<div class="venetian" id="vt-4">
+  <div class="venetian-label">ARCHITECTURE</div>
+  <div class="venetian-stripes" id="vt-4-stripes"></div>
+</div>
+
+<!-- ─────────────────────────── § 5 LIVING ARCH ──── -->
+<section id="living">
+  <div class="section-inner">
+    <div class="living-intro">
+      <p class="section-label">Living Architecture</p>
+      <h2 class="headline-xl">A Living Architecture<br>For Decisions.</h2>
+      <p class="subtext gap-1">We connect signals, context, knowledge, and workflows into adaptive systems that help organizations move from awareness to action.</p>
+    </div>
+    <canvas id="node-canvas"></canvas>
+    <div class="node-microcopy" id="node-microcopy">
+      <span id="node-micro-text"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 5 ── -->
+<div class="venetian" id="vt-5">
+  <div class="venetian-label">DEPLOYMENTS</div>
+  <div class="venetian-stripes" id="vt-5-stripes"></div>
+</div>
+
+<!-- ─────────────────────────────── § 6 DEPLOYMENTS ── -->
+<section id="deployments">
+  <div class="section-inner">
+    <p class="section-label">Selected Deployments</p>
+    <h2 class="headline-xl">Selected Deployment<br>Environments.</h2>
+    <p class="subtext gap-1">Built for real-world environments where decisions matter.</p>
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <span class="deploy-region">Indonesia</span>
+        <div class="deploy-cat">Public Services</div>
+        <h3>Citizen & Service<br>Intelligence</h3>
+        <p>Digital transformation initiatives for citizen engagement, operational visibility, and service coordination.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-region">Indonesia</span>
+        <div class="deploy-cat">Infrastructure</div>
+        <h3>Operational<br>Awareness Systems</h3>
+        <p>Integrated monitoring environments connecting assets, operations, and situational awareness.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-region">International</span>
+        <div class="deploy-cat">Logistics</div>
+        <h3>Decision Support<br>& Visibility</h3>
+        <p>Operational intelligence deployments supporting visibility, workflow optimization, and decision support.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-region">Southeast Asia</span>
+        <div class="deploy-cat">Hospitality</div>
+        <h3>Guest Experience<br>Intelligence</h3>
+        <p>Intelligence-driven engagement frameworks for modern guest experiences.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-region">Indonesia</span>
+        <div class="deploy-cat">Communities</div>
+        <h3>Connected<br>Coordination</h3>
+        <p>Connected environments that improve communication, participation, and collective action.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 6 ── -->
+<div class="venetian" id="vt-6">
+  <div class="venetian-label">PHILOSOPHY</div>
+  <div class="venetian-stripes" id="vt-6-stripes"></div>
+</div>
+
+<!-- ─────────────────────────────── § 7 PHILOSOPHY ── -->
+<section id="philosophy">
+  <div class="philosophy-pin" id="philosophy-pin">
+    <div class="philosophy-statement" data-index="0">Technology alone does not<br>solve complexity.</div>
+    <div class="philosophy-statement" data-index="1">People do.</div>
+    <div class="philosophy-statement" data-index="2">When equipped with<br>the right intelligence.</div>
+    <div class="philosophy-statement" data-index="3">Artificial Intelligence<br>is not the destination.</div>
+    <div class="philosophy-statement" data-index="4">It is the interface.</div>
+    <div class="philosophy-statement" data-index="5">The real challenge is creating systems<br>that help humans make better decisions.</div>
+    <div class="philosophy-statement" data-index="6">That is what we build.</div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────── DIVIDER 7 ── -->
+<div class="venetian" id="vt-7">
+  <div class="venetian-label">CAREERS</div>
+  <div class="venetian-stripes" id="vt-7-stripes"></div>
+</div>
+
+<!-- ──────────────────────────────────── § 8 CAREERS ── -->
+<section id="careers">
+  <div class="section-inner">
+    <div class="careers-intro">
+      <p class="section-label">Careers</p>
+      <h2 class="headline-xl">Build What<br>Comes Next.</h2>
+      <p class="subtext gap-1">We are building the next generation of intelligence systems. We are looking for curious minds who want to create meaningful impact through technology.</p>
+    </div>
+    <div class="role-list">
+      <div class="role-item">
+        <div>
+          <div class="role-num">01</div>
+          <div class="role-title">Innovation & Growth Manager</div>
+          <div class="role-overview">Lead market discovery, strategic partnerships, and growth initiatives. This role connects innovation with real-world adoption.</div>
+        </div>
+        <span class="role-arrow">→</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <div class="role-num">02</div>
+          <div class="role-title">Technical Lead</div>
+          <div class="role-overview">Lead engineering execution, guide technical decisions, and mentor the development team.</div>
+        </div>
+        <span class="role-arrow">→</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <div class="role-num">03</div>
+          <div class="role-title">Product Builder</div>
+          <div class="role-overview">Build, test, and iterate new ideas quickly. Transform concepts into working prototypes and usable products.</div>
+        </div>
+        <span class="role-arrow">→</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <div class="role-num">04</div>
+          <div class="role-title">Full Stack Engineer</div>
+          <div class="role-overview">Design and develop modern web applications, APIs, backend systems, and intelligent digital products.</div>
+        </div>
+        <span class="role-arrow">→</span>
+      </div>
+    </div>
+    <div class="application-flow">
+      <span class="flow-step">Application</span>
+      <span class="flow-sep">→</span>
+      <span class="flow-step">Conversation</span>
+      <span class="flow-sep">→</span>
+      <span class="flow-step">Practical Challenge</span>
+      <span class="flow-sep">→</span>
+      <span class="flow-step">Final Interview</span>
+      <span class="flow-sep">→</span>
+      <span class="flow-step" style="color: var(--accent);">Welcome Aboard</span>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────────────────────────── § 9 CONTACT ── -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-inner">
+      <div class="contact-left">
+        <p class="section-label">Contact</p>
+        <h2 class="headline-xl">Let's Start A<br>Conversation.</h2>
+        <p class="subtext gap-2">Whether you are exploring a partnership, discussing an opportunity, or simply curious about what we are building, we would be glad to connect.</p>
+      </div>
+      <div>
+        <form class="contact-form" id="contact-form">
+          <div class="form-field">
+            <label>Name</label>
+            <input type="text" placeholder="Your full name" required>
+          </div>
+          <div class="form-field">
+            <label>Organization</label>
+            <input type="text" placeholder="Company or institution">
+          </div>
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com" required>
+          </div>
+          <div class="form-field">
+            <label>Inquiry Type</label>
+            <select>
+              <option value="" disabled selected>Select type</option>
+              <option>Partnership</option>
+              <option>Government</option>
+              <option>Enterprise</option>
+              <option>Investor</option>
+              <option>Career</option>
+              <option>General</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Message</label>
+            <textarea placeholder="Tell us what you have in mind..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Start The Conversation</button>
+        </form>
+        <p class="success-msg" id="success-msg">Thank you. Your message has been received. Our team will review your inquiry and get back to you shortly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── FOOTER ── -->
+<footer>
+  <span class="footer-brand">COGNITI</span>
+  <ul class="footer-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#deployments">Work</a></li>
+    <li><a href="#careers">Careers</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <p class="footer-meta">© 2025 Cogniti.id · Intelligence Infrastructure</p>
+</footer>
+
+<!-- ───────────────────────────────────── SCRIPTS ─── -->
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── 1. Cursor ─────────────────────────────────── */
+const dot   = document.getElementById('cursor-dot');
+const ring  = document.getElementById('cursor-ring');
+const rotat = document.getElementById('cursor-rotating');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left  = mx + 'px';
+  dot.style.top   = my + 'px';
+  rotat.style.left = mx + 'px';
+  rotat.style.top  = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+/* rotating cursor on hover targets */
+const cursorTextPath = rotat.querySelector('textPath');
+const cursorDefaultText = cursorTextPath.textContent;
+
+document.querySelectorAll('#node-canvas, .deploy-card, .challenge-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorTextPath.textContent = cursorDefaultText;
+    rotat.style.opacity = '1';
+    dot.style.opacity = '0';
+  });
+  el.addEventListener('mouseleave', () => {
+    rotat.style.opacity = '0';
+    dot.style.opacity = '1';
+  });
+});
+
+/* btn-primary: vertical slide + rotating cursor simultaneously */
+const btnPrimary = document.querySelector('.btn-primary');
+if (btnPrimary) {
+  btnPrimary.addEventListener('mouseenter', () => {
+    cursorTextPath.textContent = 'CONNECT · MEET US · CONNECT · MEET US ·';
+    rotat.querySelector('svg').style.width  = '86px';
+    rotat.querySelector('svg').style.height = '86px';
+    rotat.style.opacity = '1';
+    dot.style.opacity   = '0';
+    ring.style.opacity  = '0';
+  });
+  btnPrimary.addEventListener('mouseleave', () => {
+    cursorTextPath.textContent = cursorDefaultText;
+    rotat.querySelector('svg').style.width  = '70px';
+    rotat.querySelector('svg').style.height = '70px';
+    rotat.style.opacity = '0';
+    dot.style.opacity   = '1';
+    ring.style.opacity  = '1';
+  });
+}
+
+/* ── 2. Menu ────────────────────────────────────── */
+const overlay = document.getElementById('menu-overlay');
+document.getElementById('menu-toggle').addEventListener('click', () => overlay.classList.add('open'));
+document.getElementById('menu-close').addEventListener('click', () => overlay.classList.remove('open'));
+overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', () => overlay.classList.remove('open')));
+
+/* ── 3. Hero Canvas — Particles ─────────────────── */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [];
+  const MOUSE = { x: null, y: null };
+  const COUNT = 120;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x  = Math.random() * W;
+      this.y  = init ? Math.random() * H : (Math.random() < .5 ? -10 : H + 10);
+      this.vx = (Math.random() - .5) * .4;
+      this.vy = (Math.random() - .5) * .4;
+      this.size   = Math.random() * 1.5 + .3;
+      this.base   = Math.random() * .35 + .05;
+      this.opacity = this.base;
+    }
+    update() {
+      if (MOUSE.x !== null) {
+        const dx = this.x - MOUSE.x;
+        const dy = this.y - MOUSE.y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 100) {
+          const force = (100 - d) / 100;
+          this.vx += (dx / d) * force * .6;
+          this.vy += (dy / d) * force * .6;
+        }
+      }
+      this.vx *= .96;
+      this.vy *= .96;
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0) this.x = W;
+      if (this.x > W) this.x = 0;
+      if (this.y < -20) this.y = H + 10;
+      if (this.y > H + 20) this.y = -10;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0, 216, 255, ${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0, 216, 255, ${(1 - d/120) * .12})`;
+          ctx.lineWidth = .5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    drawLines();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  canvas.addEventListener('mousemove', e => {
+    const r  = canvas.getBoundingClientRect();
+    MOUSE.x  = e.clientX - r.left;
+    MOUSE.y  = e.clientY - r.top;
+  });
+  canvas.addEventListener('mouseleave', () => { MOUSE.x = null; MOUSE.y = null; });
+})();
+
+/* ── 4. Hero entrance ───────────────────────────── */
+gsap.timeline({ delay: .3 })
+  .to('.hero-label',    { opacity: 1, y: 0, duration: .8, ease: 'power3.out' })
+  .to('.hero-headline', { opacity: 1, y: 0, duration: .9, ease: 'power3.out' }, '-=.4')
+  .to('.hero-sub',      { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, '-=.5')
+  .to('.hero-ctas',     { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, '-=.4')
+  .to('#scroll-cue',    { opacity: 1, duration: .6 }, '-=.1');
+
+/* ── 5. Venetian Dividers ───────────────────────── */
+const N_STRIPES = 8;
+
+document.querySelectorAll('.venetian').forEach(vt => {
+  const stripesEl = vt.querySelector('.venetian-stripes');
+  const label     = vt.querySelector('.venetian-label');
+  const stripes   = [];
+
+  for (let i = 0; i < N_STRIPES; i++) {
+    const s = document.createElement('div');
+    s.className = 'stripe';
+    s.style.top = `${(i / N_STRIPES) * 100}%`;
+    s.style.height = `${100 / N_STRIPES}%`;
+    s.style.position = 'absolute';
+    s.style.left = '0';
+    s.style.width = '100%';
+    stripesEl.appendChild(s);
+    stripes.push(s);
+  }
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: vt,
+      start: 'top 80%',
+      end: 'bottom 20%',
+      toggleActions: 'play none none reverse',
+    }
+  });
+
+  /* stripes wipe in from alternating sides */
+  stripes.forEach((s, i) => {
+    tl.fromTo(s,
+      { x: i % 2 === 0 ? '-100%' : '100%' },
+      { x: '0%', duration: .5, ease: 'power2.inOut' },
+      i * .04
+    );
+  });
+  /* label appears */
+  tl.to(label, { opacity: 1, duration: .3 }, .2);
+  /* stripes wipe out */
+  stripes.forEach((s, i) => {
+    tl.to(s,
+      { x: i % 2 === 0 ? '100%' : '-100%', duration: .5, ease: 'power2.inOut' },
+      .5 + i * .04
+    );
+  });
+  tl.to(label, { opacity: 0, duration: .2 }, .5);
+});
+
+/* ── 6. Manifesto — Pinned scroll ───────────────── */
+(function() {
+  const pin    = document.getElementById('manifesto-pin');
+  const stmts  = [...document.querySelectorAll('.manifesto-statement')];
+  const counter = document.getElementById('m-current');
+  const n = stmts.length;
+
+  ScrollTrigger.create({
+    trigger: '#manifesto',
+    pin: '#manifesto',
+    start: 'top top',
+    end: `+=${n * 120}vh`,
+    scrub: .8,
+    onUpdate(self) {
+      const idx = Math.min(Math.floor(self.progress * n), n - 1);
+      stmts.forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+      });
+      counter.textContent = String(idx + 1).padStart(2, '0');
+    }
+  });
+})();
+
+/* ── 7. Challenge cards ─────────────────────────── */
+gsap.utils.toArray('.challenge-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: .7,
+    ease: 'power3.out',
+    delay: i * .12,
+    scrollTrigger: { trigger: card, start: 'top 85%' }
+  });
+});
+
+/* ── 8. Shift — lighting words ──────────────────── */
+(function() {
+  const words = [...document.querySelectorAll('.shift-word')];
+  let current = -1;
+
+  ScrollTrigger.create({
+    trigger: '#shift',
+    start: 'top 60%',
+    end: 'bottom 40%',
+    scrub: 1,
+    onUpdate(self) {
+      const idx = Math.min(Math.floor(self.progress * words.length), words.length - 1);
+      if (idx !== current) {
+        current = idx;
+        words.forEach((w, i) => w.classList.toggle('lit', i <= idx));
+      }
+    }
+  });
+
+  /* also trigger on entering viewport */
+  ScrollTrigger.create({
+    trigger: '#shift',
+    start: 'top 70%',
+    onEnter() {
+      words[0].classList.add('lit');
+    }
+  });
+})();
+
+/* ── 9. Node Network Canvas ─────────────────────── */
+(function() {
+  const canvas = document.getElementById('node-canvas');
+  if (!canvas) return;
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const NODES = [
+    { id: 'citizen',        label: 'Citizen',        micro: 'Every interaction becomes a signal.',           rx: .15, ry: .5  },
+    { id: 'operations',     label: 'Operations',     micro: 'Workflows gain visibility.',                   rx: .3,  ry: .2  },
+    { id: 'knowledge',      label: 'Knowledge',      micro: 'Information becomes structured context.',      rx: .3,  ry: .78 },
+    { id: 'infrastructure', label: 'Infrastructure', micro: 'Assets become part of the intelligence layer.', rx: .5,  ry: .5  },
+    { id: 'intelligence',   label: 'Intelligence',   micro: 'Patterns become recommendations.',             rx: .68, ry: .22 },
+    { id: 'decision',       label: 'Decision',       micro: 'Leaders act with better context.',             rx: .68, ry: .78 },
+    { id: 'action',         label: 'Action',         micro: 'Decisions move into execution.',               rx: .86, ry: .5  },
+  ];
+
+  const EDGES = [
+    [0,3],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6]
+  ];
+
+  /* data-flow particles */
+  const flows = EDGES.map(([a, b]) => ({
+    from: a, to: b,
+    t: Math.random(),
+    speed: .003 + Math.random() * .004,
+  }));
+
+  let mouseX = null, mouseY = null;
+  let hoveredNode = null;
+  const microEl   = document.getElementById('node-micro-text');
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    mouseX = e.clientX - r.left;
+    mouseY = e.clientY - r.top;
+
+    let hit = null;
+    NODES.forEach(n => {
+      const nx = n.rx * canvas.width;
+      const ny = n.ry * canvas.height;
+      const d  = Math.hypot(mouseX - nx, mouseY - ny);
+      if (d < 36) hit = n;
+    });
+    if (hit !== hoveredNode) {
+      hoveredNode = hit;
+      if (hit) {
+        microEl.textContent = hit.micro;
+        microEl.classList.add('visible');
+      } else {
+        microEl.classList.remove('visible');
+      }
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    mouseX = null; mouseY = null; hoveredNode = null;
+    microEl.classList.remove('visible');
+  });
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    /* edges */
+    EDGES.forEach(([ai, bi]) => {
+      const a = NODES[ai], b = NODES[bi];
+      const ax = a.rx * W, ay = a.ry * H;
+      const bx = b.rx * W, by = b.ry * H;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.strokeStyle = 'rgba(0, 216, 255, 0.1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    /* flow dots */
+    flows.forEach(f => {
+      f.t += f.speed;
+      if (f.t > 1) f.t = 0;
+      const a = NODES[f.from], b = NODES[f.to];
+      const x = (a.rx + (b.rx - a.rx) * f.t) * W;
+      const y = (a.ry + (b.ry - a.ry) * f.t) * H;
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 216, 255, 0.7)';
+      ctx.fill();
+    });
+
+    /* nodes */
+    NODES.forEach(n => {
+      const nx = n.rx * W, ny = n.ry * H;
+      const isHov = n === hoveredNode;
+      const near  = mouseX !== null && Math.hypot(mouseX - nx, mouseY - ny) < 100;
+
+      /* glow */
+      if (isHov || near) {
+        const grad = ctx.createRadialGradient(nx, ny, 0, nx, ny, isHov ? 40 : 24);
+        grad.addColorStop(0, `rgba(0, 216, 255, ${isHov ? .25 : .1})`);
+        grad.addColorStop(1, 'rgba(0, 216, 255, 0)');
+        ctx.beginPath();
+        ctx.arc(nx, ny, isHov ? 40 : 24, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      /* ring */
+      ctx.beginPath();
+      ctx.arc(nx, ny, isHov ? 10 : 6, 0, Math.PI * 2);
+      ctx.strokeStyle = isHov ? 'rgba(0, 216, 255, 1)' : 'rgba(0, 216, 255, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      /* dot */
+      ctx.beginPath();
+      ctx.arc(nx, ny, isHov ? 4 : 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = isHov ? '#00D8FF' : 'rgba(0, 216, 255, 0.8)';
+      ctx.fill();
+
+      /* label */
+      ctx.font = `${isHov ? 600 : 400} ${isHov ? '12px' : '11px'} Inter, sans-serif`;
+      ctx.fillStyle = isHov ? '#FFFFFF' : '#AAB4C0';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.label, nx, ny + 22);
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── 10. Deployments cards ──────────────────────── */
+gsap.utils.toArray('.deploy-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: .7,
+    ease: 'power3.out',
+    delay: i * .1,
+    scrollTrigger: { trigger: card, start: 'top 88%' }
+  });
+});
+
+/* ── 11. Philosophy — Pinned scroll ─────────────── */
+(function() {
+  const stmts = [...document.querySelectorAll('.philosophy-statement')];
+  const n = stmts.length;
+
+  ScrollTrigger.create({
+    trigger: '#philosophy',
+    pin: '#philosophy',
+    start: 'top top',
+    end: `+=${n * 100}vh`,
+    scrub: .8,
+    onUpdate(self) {
+      const idx = Math.min(Math.floor(self.progress * n), n - 1);
+      stmts.forEach((s, i) => s.classList.toggle('active', i === idx));
+    }
+  });
+})();
+
+/* ── 12. Careers rows ───────────────────────────── */
+gsap.utils.toArray('.role-item').forEach((item, i) => {
+  gsap.to(item, {
+    opacity: 1, x: 0, duration: .6,
+    ease: 'power3.out',
+    delay: i * .1,
+    scrollTrigger: { trigger: item, start: 'top 88%' }
+  });
+});
+
+/* ── 13. Contact form ───────────────────────────── */
+document.getElementById('contact-form').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('contact-form').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+});
+
+/* ── 14. Navbar scroll state ────────────────────── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) {
+    navbar.style.background = 'rgba(5, 8, 22, 0.85)';
+    navbar.style.backdropFilter = 'blur(12px)';
+    navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+  } else {
+    navbar.style.background = 'transparent';
+    navbar.style.backdropFilter = 'none';
+    navbar.style.borderBottom = 'none';
+  }
+});
+</script>
+</body>
+</html>
